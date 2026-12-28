@@ -2,9 +2,8 @@
 -- Na janela ela é desenhada com Frames, então não precisa de upload.
 local Logo = {}
 
--- Ícone do botão na barra do Studio. Depois de enviar WorldLoader_logo.png para o Roblox,
--- troque o número abaixo pelo ID da imagem.
-Logo.TOOLBAR_ICON = "rbxassetid://78133964354631"
+-- Ícone do botão na barra do Studio (ID da imagem enviada para o Roblox).
+Logo.TOOLBAR_ICON = "rbxassetid://91160690188167"
 
 local TOP = Color3.fromRGB(79, 124, 255)
 local BOTTOM = Color3.fromRGB(139, 92, 246)

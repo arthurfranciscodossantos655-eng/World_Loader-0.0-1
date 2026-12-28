@@ -5,7 +5,7 @@ local module = {}
 
 local LINK = "https://devforum.roblox.com/t/worldloader-plugin-documentation/3187419?u=goodbadred"
 
-local AUTHOR = "BancoNoob145"
+local AUTHOR = "animation_spoofer"
 local INSPIRATION_LINK = "https://devforum.roblox.com/t/worldloader-plugin-import-real-life-places-into-studio/3190878"
 
 local MAP_STEPS = "1. Permita pedidos HTTP quando o Studio pedir.\n2. Cole as coordenadas ou um link do Google Maps / OpenStreetMap.\n3. Selecione Parts ou crie uma área base.\n4. Clique em Baixar e gerar."

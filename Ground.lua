@@ -1,12 +1,15 @@
--- Chão em Parts (wedges) totalmente plano, colorido pelo que existe no lugar
--- (água, parques, matas, areia, estacionamentos...).
+-- Chão em Parts totalmente plano, colorido pelo que existe no lugar
+-- (água, parques, matas, areia, estacionamentos...). Cada célula é cortada exatamente
+-- sobre as divisas do mapa, para as bordas saírem retas (sem serrilhado).
 local Triangle = require(script.Parent:WaitForChild("Triangle"))
+local CreatePart = require(script.Parent:WaitForChild("CreatePart"))
 local Architecture = require(script.Parent:WaitForChild("Architecture"))
 local Buildings = require(script.Parent:WaitForChild("Buildings"))
 
 local Ground = {}
 
-local SUBDIVISIONS = 4 -- só nas células onde o tipo de solo muda
+local SNAP = 0.05 -- studs: cortes mais finos que isso são ignorados
+local MAX_PART = 2048 -- limite de tamanho de uma Part
 
 local function paint(priority: number, r: number, g: number, b: number, material: string)
 	return { priority = priority, color = Color3.fromRGB(r, g, b), material = material }
@@ -178,28 +181,70 @@ local function styleAt(areas, x: number, z: number)
 	return best
 end
 
-local function emit(model: Instance, a: Vector3, b: Vector3, c: Vector3, style, thickness: number)
-	local normal = (b - a):Cross(c - a)
-	if normal.Magnitude < 1e-6 then
+local function finish(part: BasePart, style)
+	part.Color = style.color
+	part.Material = (Enum.Material :: any)[style.material]
+	part.CanCollide = true
+	part.Name = "Chao"
+end
+
+-- Corta um polígono convexo pela reta que passa pelo segmento.
+local function cut(polygon, segment, out)
+	local a, b = segment.a, segment.b
+	local dx, dz = b.x - a.x, b.z - a.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	local sides, positive, negative = {}, false, false
+	for i, p in polygon do
+		local side = (dx * (p.z - a.z) - dz * (p.x - a.x)) / length
+		if math.abs(side) < SNAP then
+			side = 0
+		end
+		sides[i] = side
+		positive = positive or side > 0
+		negative = negative or side < 0
+	end
+	if not (positive and negative) then
+		table.insert(out, polygon)
 		return
 	end
-	normal = normal.Unit
-	if normal.Y < 0 then
-		normal = -normal
+
+	local left, right, crossings = {}, {}, {}
+	for i, p in polygon do
+		local j = i % #polygon + 1
+		local q, s1, s2 = polygon[j], sides[i], sides[j]
+		if s1 >= 0 then
+			table.insert(left, p)
+		end
+		if s1 <= 0 then
+			table.insert(right, p)
+		end
+		if s1 == 0 then
+			table.insert(crossings, p)
+		elseif s1 * s2 < 0 then
+			local alpha = s1 / (s1 - s2)
+			local point = { x = p.x + (q.x - p.x) * alpha, z = p.z + (q.z - p.z) * alpha }
+			table.insert(left, point)
+			table.insert(right, point)
+			table.insert(crossings, point)
+		end
 	end
-	for _, wedge in Triangle(nil, a, b, c) do
-		wedge.Size = Vector3.new(thickness, wedge.Size.Y, wedge.Size.Z)
-		wedge.CFrame = wedge.CFrame + normal * (-thickness / 2) -- o topo fica na altura real
-		wedge.Color = style.color
-		wedge.Material = (Enum.Material :: any)[style.material]
-		wedge.CanCollide = true
-		wedge.Name = "Chao"
-		wedge.Parent = model
+
+	-- só corta se o segmento realmente passa por dentro do polígono (e não só a reta dele)
+	local low, high = math.huge, -math.huge
+	for _, p in crossings do
+		local along = ((p.x - a.x) * dx + (p.z - a.z) * dz) / length
+		low, high = math.min(low, along), math.max(high, along)
 	end
+	if math.min(high, length) - math.max(low, 0) < SNAP then
+		table.insert(out, polygon)
+		return
+	end
+	table.insert(out, left)
+	table.insert(out, right)
 end
 
 export type Options = {
-	map: any, -- grade de elevação
+	map: any, -- grade de pontos (todos na mesma altura)
 	elements: { any },
 	nodes: { [number]: number },
 	ways: { [number]: number },
@@ -216,6 +261,7 @@ function Ground.build(options: Options): Model
 	local model = Instance.new("Model")
 	model.Name = "Terreno"
 	local thickness = math.max(0.5, 3 * options.scale)
+	local top = (map[1][1].v3.Y + options.offset) * options.multiplier - options.sink
 
 	local function paintAt(x: number, z: number)
 		local style = styleAt(areas, x, z)
@@ -225,67 +271,153 @@ function Ground.build(options: Options): Model
 		return style
 	end
 
-	local function vertex(v: Vector3): Vector3
-		return Vector3.new(v.X, (v.Y + options.offset) * options.multiplier - options.sink, v.Z)
+	-- linhas da grade (a grade é alinhada aos eixos)
+	local xs, zs = {}, {}
+	for k, point in map[1] do
+		xs[k] = point.v3.X
+	end
+	for j, row in map do
+		zs[j] = row[1].v3.Z
+	end
+	table.sort(xs)
+	table.sort(zs)
+
+	-- todas as divisas, separadas pelas células que elas podem tocar
+	local buckets = {}
+	local function firstCell(lines, value: number): number
+		local low, high = 1, #lines - 1
+		while low < high do
+			local middle = (low + high) // 2
+			if lines[middle + 1] < value then
+				low = middle + 1
+			else
+				high = middle
+			end
+		end
+		return low
+	end
+	local function addSegment(a, b)
+		if (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2 < SNAP * SNAP then
+			return
+		end
+		local x0, x1 = math.min(a.x, b.x), math.max(a.x, b.x)
+		local z0, z1 = math.min(a.z, b.z), math.max(a.z, b.z)
+		if x1 < xs[1] or x0 > xs[#xs] or z1 < zs[1] or z0 > zs[#zs] then
+			return
+		end
+		local segment = { a = a, b = b }
+		for i = firstCell(xs, x0), firstCell(xs, x1) do
+			for j = firstCell(zs, z0), firstCell(zs, z1) do
+				local key = (j - 1) * #xs + i
+				buckets[key] = buckets[key] or {}
+				table.insert(buckets[key], segment)
+			end
+		end
+	end
+	for _, area in areas do
+		for i, p in area.ring do
+			addSegment(p, area.ring[i % #area.ring + 1])
+		end
+		for _, hole in area.holes do
+			for i, p in hole do
+				addSegment(p, hole[i % #hole + 1])
+			end
+		end
+	end
+	for _, segment in coast do
+		addSegment(segment.a, segment.b)
 	end
 
 	local count = 0
-	local function triangle(a: Vector3, b: Vector3, c: Vector3)
-		-- a, b, c ainda com a altura bruta
-		local x, z = (a.X + b.X + c.X) / 3, (a.Z + b.Z + c.Z) / 3
-		local style = paintAt(x, z)
-		emit(model, vertex(a), vertex(b), vertex(c), style, thickness)
+	local function breathe()
 		count += 1
 		if count % 60 == 0 then
 			task.wait()
 		end
 	end
 
-	-- divide um triângulo plano em n*n menores, sem mudar o formato
-	local function split(a: Vector3, b: Vector3, c: Vector3, n: number)
-		local function at(i: number, j: number)
-			return a + (b - a) * (i / n) + (c - a) * (j / n)
-		end
-		for i = 0, n - 1 do
-			for j = 0, n - 1 - i do
-				triangle(at(i, j), at(i + 1, j), at(i, j + 1))
-				if i + j < n - 1 then
-					triangle(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1))
-				end
-			end
-		end
+	local function block(x0: number, x1: number, z0: number, z1: number, style)
+		local size = Vector3.new(x1 - x0, thickness, z1 - z0)
+		finish(CreatePart(model, Vector3.new((x0 + x1) / 2, top - thickness / 2, (z0 + z1) / 2), size), style)
+		breathe()
 	end
 
-	local function mixed(a: Vector3, b: Vector3, c: Vector3): boolean
-		local first
-		for i = 0, SUBDIVISIONS do
-			for j = 0, SUBDIVISIONS - i do
-				local p = a + (b - a) * (i / SUBDIVISIONS) + (c - a) * (j / SUBDIVISIONS)
-				-- um tico para dentro, para não testar em cima da borda
-				p = p:Lerp((a + b + c) / 3, 0.02)
-				local style = paintAt(p.X, p.Z)
-				if first and style ~= first then
-					return true
-				end
-				first = style
+	local function emit(polygon)
+		local area, x, z = 0, 0, 0
+		for i, p in polygon do
+			local q = polygon[i % #polygon + 1]
+			area += p.x * q.z - q.x * p.z
+			x += p.x
+			z += p.z
+		end
+		if math.abs(area) < 0.02 then
+			return
+		end
+		local style = paintAt(x / #polygon, z / #polygon)
+		local y = top - thickness / 2
+		for i = 2, #polygon - 1 do
+			local a, b, c = polygon[1], polygon[i], polygon[i + 1]
+			for _, wedge in Triangle(model, Vector3.new(a.x, y, a.z), Vector3.new(b.x, y, b.z), Vector3.new(c.x, y, c.z)) do
+				wedge.Size = Vector3.new(thickness, wedge.Size.Y, wedge.Size.Z)
+				finish(wedge, style)
 			end
 		end
-		return false
+		breathe()
 	end
 
-	for i = 1, #map - 1 do
-		for j = 1, #map[i] - 1 do
-			local v1, v2 = map[i][j].v3, map[i + 1][j].v3
-			local v3, v4 = map[i][j + 1].v3, map[i + 1][j + 1].v3
-			-- mesma diagonal usada para apoiar ruas e prédios (Elevation.getPosition)
-			for _, t in { { v1, v2, v4 }, { v1, v3, v4 } } do
-				if mixed(t[1], t[2], t[3]) then
-					split(t[1], t[2], t[3], SUBDIVISIONS)
+	-- células sem divisa viram blocos; vizinhas da mesma cor são juntadas num bloco só
+	local open = {} -- blocos que ainda podem crescer para o próximo z
+	local function flush(run)
+		block(run.x0, run.x1, run.z0, run.z1, run.style)
+	end
+	for j = 1, #zs - 1 do
+		local runs, current = {}, nil
+		for i = 1, #xs - 1 do
+			local segments = buckets[(j - 1) * #xs + i]
+			local x0, x1, z0, z1 = xs[i], xs[i + 1], zs[j], zs[j + 1]
+			local pieces = { { { x = x0, z = z0 }, { x = x1, z = z0 }, { x = x1, z = z1 }, { x = x0, z = z1 } } }
+			for _, segment in segments or {} do
+				local nextPieces = {}
+				for _, piece in pieces do
+					cut(piece, segment, nextPieces)
+				end
+				pieces = nextPieces
+			end
+			if #pieces == 1 then
+				local style = paintAt((x0 + x1) / 2, (z0 + z1) / 2)
+				if current and current.style == style and current.x1 == x0 and x1 - current.x0 <= MAX_PART then
+					current.x1 = x1
 				else
-					triangle(t[1], t[2], t[3])
+					current = { x0 = x0, x1 = x1, z0 = z0, z1 = z1, style = style }
+					table.insert(runs, current)
+				end
+			else
+				current = nil
+				for _, piece in pieces do
+					emit(piece)
 				end
 			end
 		end
+
+		local stillOpen = {}
+		for _, run in runs do
+			local key = `{run.x0}:{run.x1}`
+			local previous = open[key]
+			if previous and previous.style == run.style and previous.z1 == run.z0 and run.z1 - previous.z0 <= MAX_PART then
+				previous.z1 = run.z1
+				stillOpen[key] = previous
+				open[key] = nil
+			else
+				stillOpen[key] = run
+			end
+		end
+		for _, run in open do
+			flush(run)
+		end
+		open = stillOpen
+	end
+	for _, run in open do
+		flush(run)
 	end
 
 	model.Parent = options.parent

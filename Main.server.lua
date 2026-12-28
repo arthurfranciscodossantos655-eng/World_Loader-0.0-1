@@ -1,4 +1,4 @@
--- WorldLoader 0.0-1 por BancoNoob145
+-- WorldLoader 0.0.1-2 por animation_spoofer
 -- Inspirado em Plugin WorldLoader de KIingacgoodbadred:
 -- https://devforum.roblox.com/t/worldloader-plugin-import-real-life-places-into-studio/3190878
 
@@ -34,7 +34,7 @@ Brambus230605, triangulação de polígonos de https://2dengine.com/doc/polygons
 
 ------------------------------------------------------------------------------------------------
 
-local VERSION = "0.0-1"
+local VERSION = "0.0.1-2"
 
 local Modules = script.Parent:WaitForChild("Modules")
 local Maid = require(Modules.Maid)
@@ -48,7 +48,7 @@ I18n.init(plugin)
 local maid = Maid.new()
 
 local toolbar = plugin:CreateToolbar("WorldLoader")
-local toolbarButton = toolbar:CreateButton("Open", VERSION .. " por BancoNoob145", Logo.TOOLBAR_ICON)
+local toolbarButton = toolbar:CreateButton("Open", VERSION .. " por animation_spoofer", Logo.TOOLBAR_ICON)
 toolbarButton.ClickableWhenViewportHidden = true
 
 local widgetInfo = DockWidgetPluginGuiInfo.new(
