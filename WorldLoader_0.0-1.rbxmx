@@ -3530,7 +3530,7 @@ local module = {}
 
 local LINK = "https://devforum.roblox.com/t/worldloader-plugin-documentation/3187419?u=goodbadred"
 
-local AUTHOR = "BancoNoob145"
+local AUTHOR = "animation_spoofer"
 local INSPIRATION_LINK = "https://devforum.roblox.com/t/worldloader-plugin-import-real-life-places-into-studio/3190878"
 
 local MAP_STEPS = "1. Permita pedidos HTTP quando o Studio pedir.\n2. Cole as coordenadas ou um link do Google Maps / OpenStreetMap.\n3. Selecione Parts ou crie uma área base.\n4. Clique em Baixar e gerar."
@@ -7973,7 +7973,7 @@ return Ground
 ]]></ProtectedString></Properties></Item></Item>
 		<Item class="Script" referent="RBX838883A3E1ED4F5C83002B725ADEB28C">
 			<Properties>
-				<ProtectedString name="Source"><![CDATA[-- WorldLoader 0.0-1 por BancoNoob145
+				<ProtectedString name="Source"><![CDATA[-- WorldLoader 0.0-1 por animation_spoofer
 -- Inspirado em Plugin WorldLoader de KIingacgoodbadred:
 -- https://devforum.roblox.com/t/worldloader-plugin-import-real-life-places-into-studio/3190878
 
@@ -8023,7 +8023,7 @@ I18n.init(plugin)
 local maid = Maid.new()
 
 local toolbar = plugin:CreateToolbar("WorldLoader")
-local toolbarButton = toolbar:CreateButton("Open", VERSION .. " por BancoNoob145", Logo.TOOLBAR_ICON)
+local toolbarButton = toolbar:CreateButton("Open", VERSION .. " por animation_spoofer", Logo.TOOLBAR_ICON)
 toolbarButton.ClickableWhenViewportHidden = true
 
 local widgetInfo = DockWidgetPluginGuiInfo.new(
