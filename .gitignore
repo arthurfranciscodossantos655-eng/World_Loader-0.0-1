@@ -1,2 +1,26 @@
-# Google App Engine generated folder
-appengine-generated/
+# Roblox Studio
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Rojo
+.sourcemap.json
+*.project.json
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary Files
+*.tmp
+*.log
+*.bak
+
+# Dependencies
+node_modules/
