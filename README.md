@@ -1,44 +1,54 @@
-# World_Loader-0.0-1
+# 🔐 Security Policy
 
-### Real-World Environment Generation for Roblox Studio
+## 🌍 World_Loader 0.0-1.1
 
-**World_Loader** is a world-generation tool developed for Roblox Studio, designed to transform real-world geographical data and references into detailed three-dimensional environments using the Roblox Engine.
+The security and integrity of **World_Loader** are important to the project. This document outlines the supported versions and procedures for reporting potential security vulnerabilities.
 
-The project focuses on automating the creation of large-scale environments, combining urban infrastructure, architectural structures, transportation networks, and natural landscapes. Its goal is to make the reconstruction of real-world locations more efficient while maintaining geographical accuracy, environmental consistency, and architectural detail.
+## 🛡️ Supported Versions
 
-## Core Features
+Security updates and vulnerability fixes will be considered for the latest available version of World_Loader.
 
-- **Building Generation:** Creation of residential houses, apartment complexes, commercial buildings, skyscrapers, and other architectural structures.
-- **Road Infrastructure:** Generation of streets, avenues, highways, intersections, sidewalks, pedestrian crossings, and surrounding infrastructure.
-- **Terrain Generation:** Recreation of natural elevations, hills, slopes, valleys, and geographical formations using Roblox's native Terrain system.
-- **Railway Infrastructure:** Generation of railway tracks, transportation corridors, and supporting structures.
-- **Urban Environments:** Creation of parks, public spaces, recreational areas, vegetation, and other elements commonly found in modern cities.
-- **Geographical Reconstruction:** Development of large-scale environments inspired by real-world locations, including neighborhoods, city layouts, and surrounding landscapes.
+| Version | Supported |
+| ------- | --------- |
+| 0.0-1   | ✅ Yes |
 
-## Project Vision
+## 🚨 Reporting a Vulnerability
 
-World_Loader aims to simplify large-scale environment development by reducing the amount of manual work required to construct realistic cities and landscapes.
+If you discover a potential security vulnerability, please report it responsibly.
 
-By combining geographical references, automated generation techniques, and Roblox's native building and terrain capabilities, the project seeks to provide developers with an efficient workflow for creating detailed virtual representations of real-world environments.
+When submitting a security report, include:
 
-The long-term objective is to support the generation of complete urban areas, including buildings, road networks, railway systems, natural terrain, and public infrastructure.
+- 📝 A clear description of the vulnerability.
+- 🔄 Steps to reproduce the issue.
+- ⚠️ Potential impact on the project or its users.
+- 📸 Relevant screenshots, logs, or code examples, if available.
 
-## Technical Information
+Please avoid publicly disclosing vulnerabilities before they have been investigated.
 
-| Property | Details |
-|---|---|
-| Project | World_Loader |
-| Version | 0.0-1 |
-| Platform | Roblox Studio |
-| Engine | Roblox Engine |
-| Language | Luau |
-| Development Stage | Early Development |
-| Category | World Generation |
+## 📋 Security Guidelines
 
-## Development Status
+Users and contributors are encouraged to:
 
-World_Loader is currently in its early development stage. Its generation systems, features, and capabilities are continuously evolving as the project progresses.
+- 📥 Download World_Loader only from official project sources.
+- 🔍 Review scripts and plugin files before executing them.
+- 🚫 Avoid using modified or unofficial distributions.
+- 🕵️ Report suspicious behavior, unexpected execution, or unauthorized modifications.
+- 🔄 Keep their Roblox Studio environment and related development tools updated.
+
+## 🎯 Scope
+
+This policy covers security issues related to World_Loader, including its scripts, generation systems, plugin functionality, and project files.
+
+Issues involving Roblox Studio itself or unrelated third-party software should be reported to their respective developers.
+
+## ⚙️ Response Process
+
+Reported vulnerabilities will be reviewed and evaluated. If a valid security issue is identified, appropriate measures will be considered to investigate, address, and release a fix.
+
+⏳ Response and resolution times may vary depending on the severity and complexity of the issue.
 
 ---
 
-**World_Loader — Bringing the real world into Roblox.**
+**👨‍💻 World_Loader Development Team**
+
+*🔒 Security, reliability, and integrity are essential to the project.*
