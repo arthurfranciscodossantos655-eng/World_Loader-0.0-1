@@ -10,7 +10,7 @@ Security updates and vulnerability fixes will be considered for the latest avail
 
 | Version | Supported |
 | ------- | --------- |
-| 0.0-1   | ✅ Yes |
+| 0.0-1-2   | ✅ Yes |
 
 ## 🚨 Reporting a Vulnerability
 
